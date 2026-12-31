@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p target/classes
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d target/classes src/main/java/dev/morling/onebrc/CalculateAverage_WR43A.java
-bash calculate_average_WR43A.sh src/test/resources/measurements.txt > target/sample.out
+java -Dfile.encoding=UTF-8 -cp target/classes dev.morling.onebrc.CalculateAverage_WR43A src/test/resources/measurements.txt > target/sample.out
 diff -u src/test/resources/measurements.out target/sample.out
 echo "Малий тест пройдено."
 if [[ ${1:-} == --sample ]]; then exit 0; fi
@@ -14,8 +14,8 @@ if [[ ! -s "$input" || ! -s "$expected" ]]; then
     echo "Потрібні дані та еталон до них. Див. README." >&2
     exit 1
 fi
-out=WR43A-$(date +%Y%m%d%H%M%S).out
-time bash calculate_average_WR43A.sh "$input" > target/full.out
+out=target/local-result.out
+time java -Dfile.encoding=UTF-8 -cp target/classes dev.morling.onebrc.CalculateAverage_WR43A "$input" > target/full.out
 diff -q "$expected" target/full.out
 mv target/full.out "$out"
 echo "Результат збігається з еталоном: $out"
